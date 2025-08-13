@@ -1,7 +1,8 @@
 import random
 import uuid
 from enum import Enum
-
+from functools import reduce 
+import operator as op 
 ops = Enum("ops", [
     "ADD",
     "MULT",
@@ -54,6 +55,14 @@ class Tensor(object):
               data = [x * y for (x, y) in zip(self.data, tensor.data)],
               tree = [ops.MULT, self, tensor]      
         )
+    def dot(self, tensor):
+        acc = reduce(op.add, (self * tensor).data)
+        assert(self.size == tensor.size)
+        return Tensor( 
+              1,  # is scalar
+              data = [acc],
+              tree = [ops.DOT, self, tensor]      
+        ) 
 
 class Tree(object):
     def dfs(self,tensor, depth=0):
@@ -69,10 +78,8 @@ class Tree(object):
 
 a = Tensor(3, [1,2,3])
 b = Tensor(3, [5,6,7])
-c = Tensor(3, [5,6,7])
-d = a + b * c * ( a  + b * ( c))
+d = a.dot(b)
 lol = Tree()
 lol.dfs(d)
-print((a+b*c).tree)
-print(b)
+print(d)
 print(a * b)
